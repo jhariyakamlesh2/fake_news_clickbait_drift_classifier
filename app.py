@@ -41,16 +41,13 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {
-        display: none;
-    }
     .top-nav-brand {
         align-items: center;
         display: flex;
         gap: .55rem;
         min-height: 44px;
         white-space: nowrap;
-        margin-bottom: .15rem;
+        margin-bottom: .65rem;
     }
     .top-nav-brand__mark {
         align-items: center;
@@ -71,35 +68,21 @@ st.markdown(
     .top-nav-brand__text span {
         color: #7652ed;
     }
-    .st-key-page_navigation {
-        padding: .15rem 0;
-    }
-    .st-key-page_navigation button,
-    .st-key-page_navigation [role="button"] {
-        border: 1px solid transparent;
-        border-radius: 999px;
+    .st-key-sidebar_navigation button {
+        border-radius: .65rem;
         font-family: Inter, "Segoe UI", sans-serif;
-        font-size: .82rem;
-        font-weight: 700;
-        letter-spacing: -.01em;
-        line-height: 1.25;
-        min-height: 38px;
-        padding: .48rem .72rem;
-        transition: border-color .16s ease, background .16s ease, box-shadow .16s ease, transform .16s ease;
+        font-size: .86rem;
+        font-weight: 600;
+        min-height: 2.3rem;
+        transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
     }
-    .st-key-page_navigation button:hover,
-    .st-key-page_navigation [role="button"]:hover {
-        border-color: #c7d2fe;
-        box-shadow: 0 5px 14px rgba(47, 103, 199, .10);
-        transform: translateY(-1px);
+    .st-key-sidebar_navigation button[kind="primary"] {
+        background: linear-gradient(110deg, #3679d6, #7652ed);
+        border-color: transparent;
+        color: #fff;
     }
-    @media (max-width: 700px) {
-        .st-key-page_navigation button,
-        .st-key-page_navigation [role="button"] {
-            font-size: .78rem;
-            min-height: 36px;
-            padding: .42rem .58rem;
-        }
+    .st-key-sidebar_navigation button:hover {
+        transform: translateX(2px);
     }
     [data-testid="stHeader"] {
         background: rgba(244, 245, 250, .92);
@@ -304,6 +287,35 @@ PAGE_ICONS = {
     "Model Performance": ":material/monitoring:",
     "Settings": ":material/settings:",
     "About Project": ":material/info:",
+}
+
+PAGE_GROUPS = {
+    "Headline Analysis": (
+        "Headline Analyzer",
+        "News Classification",
+        "Clickbait Detection",
+        "Batch Analyzer",
+    ),
+    "Data Intelligence": (
+        "Data Drift Monitoring",
+        "Trend Analysis",
+        "Dataset Explorer",
+    ),
+    "Reports & Analytics": (
+        "Prediction History",
+        "Model Performance",
+    ),
+    "System": (
+        "Settings",
+        "About Project",
+    ),
+}
+
+GROUP_ICONS = {
+    "Headline Analysis": ":material/subject:",
+    "Data Intelligence": ":material/insights:",
+    "Reports & Analytics": ":material/analytics:",
+    "System": ":material/settings:",
 }
 
 STATUS_COLORS = {
@@ -601,23 +613,60 @@ if "prediction_threshold" not in st.session_state:
     st.session_state["prediction_threshold"] = config.UNCERTAIN_THRESHOLD
 
 
-st.markdown(
-    '<div class="top-nav-brand">'
-    '<span class="top-nav-brand__mark" aria-hidden="true">NL</span>'
-    '<div class="top-nav-brand__text">NewsLens <span>AI</span></div>'
-    "</div>",
-    unsafe_allow_html=True,
-)
-with st.container(border=True):
-    page = st.pills(
-        "NewsLens pages",
-        PAGES,
-        default=st.session_state.get("page_navigation", "Dashboard"),
-        label_visibility="collapsed",
-        key="page_navigation",
-        wrap=True,
-        width="stretch",
+if st.session_state.get("page_navigation") not in PAGES:
+    st.session_state["page_navigation"] = "Dashboard"
+
+
+def select_page(page_name):
+    st.session_state["page_navigation"] = page_name
+
+
+with st.sidebar:
+    st.markdown(
+        '<div class="top-nav-brand">'
+        '<span class="top-nav-brand__mark" aria-hidden="true">NL</span>'
+        '<div class="top-nav-brand__text">NewsLens <span>AI</span></div>'
+        "</div>",
+        unsafe_allow_html=True,
     )
+    compact_navigation = st.toggle(
+        "Icon-only mode",
+        key="compact_navigation",
+        help="Show navigation icons without page labels.",
+    )
+    with st.container(key="sidebar_navigation"):
+        page = st.session_state["page_navigation"]
+        dashboard_label = "" if compact_navigation else "Dashboard"
+        st.button(
+            dashboard_label,
+            key="nav_page_dashboard",
+            help="Dashboard" if compact_navigation else None,
+            icon=PAGE_ICONS["Dashboard"],
+            type="primary" if page == "Dashboard" else "secondary",
+            width="stretch",
+            on_click=select_page,
+            args=("Dashboard",),
+        )
+        for group, group_pages in PAGE_GROUPS.items():
+            with st.expander(
+                group,
+                expanded=page in group_pages,
+                icon=GROUP_ICONS[group],
+                type="compact",
+            ):
+                for page_name in group_pages:
+                    st.button(
+                        "" if compact_navigation else page_name,
+                        key=f"nav_page_{page_name.lower().replace(' ', '_')}",
+                        help=page_name if compact_navigation else None,
+                        icon=PAGE_ICONS[page_name],
+                        type="primary" if page == page_name else "secondary",
+                        width="stretch",
+                        on_click=select_page,
+                        args=(page_name,),
+                    )
+
+page = st.session_state["page_navigation"]
 
 
 if page == "Dashboard":
