@@ -20,7 +20,9 @@ from src.database import (
     init_db,
     save_predictions,
 )
+from src.ai_explanation import AIExplanationError, generate_ai_explanation
 from src.explainability import explain_headline
+from src.fact_check import FactCheckError, fact_check_claim
 from src.model_evaluation import plot_confusion_matrix, plot_model_comparison
 from src.model_training import ModelNotFoundError
 from src.prediction import load_predictor
@@ -41,16 +43,13 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {
-        display: none;
-    }
     .top-nav-brand {
         align-items: center;
         display: flex;
         gap: .55rem;
         min-height: 44px;
         white-space: nowrap;
-        margin-bottom: .15rem;
+        margin-bottom: .65rem;
     }
     .top-nav-brand__mark {
         align-items: center;
@@ -71,35 +70,21 @@ st.markdown(
     .top-nav-brand__text span {
         color: #7652ed;
     }
-    .st-key-page_navigation {
-        padding: .15rem 0;
-    }
-    .st-key-page_navigation button,
-    .st-key-page_navigation [role="button"] {
-        border: 1px solid transparent;
-        border-radius: 999px;
+    .st-key-sidebar_navigation button {
+        border-radius: .65rem;
         font-family: Inter, "Segoe UI", sans-serif;
-        font-size: .82rem;
-        font-weight: 700;
-        letter-spacing: -.01em;
-        line-height: 1.25;
-        min-height: 38px;
-        padding: .48rem .72rem;
-        transition: border-color .16s ease, background .16s ease, box-shadow .16s ease, transform .16s ease;
+        font-size: .86rem;
+        font-weight: 600;
+        min-height: 2.3rem;
+        transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
     }
-    .st-key-page_navigation button:hover,
-    .st-key-page_navigation [role="button"]:hover {
-        border-color: #c7d2fe;
-        box-shadow: 0 5px 14px rgba(47, 103, 199, .10);
-        transform: translateY(-1px);
+    .st-key-sidebar_navigation button[kind="primary"] {
+        background: linear-gradient(110deg, #3679d6, #7652ed);
+        border-color: transparent;
+        color: #fff;
     }
-    @media (max-width: 700px) {
-        .st-key-page_navigation button,
-        .st-key-page_navigation [role="button"] {
-            font-size: .78rem;
-            min-height: 36px;
-            padding: .42rem .58rem;
-        }
+    .st-key-sidebar_navigation button:hover {
+        transform: translateX(2px);
     }
     [data-testid="stHeader"] {
         background: rgba(244, 245, 250, .92);
@@ -306,6 +291,35 @@ PAGE_ICONS = {
     "About Project": ":material/info:",
 }
 
+PAGE_GROUPS = {
+    "Headline Analysis": (
+        "Headline Analyzer",
+        "News Classification",
+        "Clickbait Detection",
+        "Batch Analyzer",
+    ),
+    "Data Intelligence": (
+        "Data Drift Monitoring",
+        "Trend Analysis",
+        "Dataset Explorer",
+    ),
+    "Reports & Analytics": (
+        "Prediction History",
+        "Model Performance",
+    ),
+    "System": (
+        "Settings",
+        "About Project",
+    ),
+}
+
+GROUP_ICONS = {
+    "Headline Analysis": ":material/subject:",
+    "Data Intelligence": ":material/insights:",
+    "Reports & Analytics": ":material/analytics:",
+    "System": ":material/settings:",
+}
+
 STATUS_COLORS = {
     "Fake": "#dc2626",
     "Clickbait": "#b45309",
@@ -344,6 +358,50 @@ def run_prediction(task, headlines, threshold=None):
     result = get_model(task).predict(headlines, threshold=threshold)
     save_predictions(task, result)
     return result
+
+
+def get_gemini_api_key():
+    try:
+        return st.secrets["GEMINI_API_KEY"] or GEMINI_API_KEY
+    except (KeyError, st.errors.StreamlitSecretNotFoundError):
+        return GEMINI_API_KEY
+
+
+def show_ai_explanation(headline, predictions):
+    try:
+        with st.spinner("Generating AI explanation…"):
+            explanation = generate_ai_explanation(
+                headline,
+                predictions,
+                api_key=get_gemini_api_key(),
+            )
+        st.info(explanation)
+        return "Complete"
+    except (AIExplanationError, ValueError) as exc:
+        st.warning(f"AI-powered explanation unavailable: {exc}")
+        return "Unavailable"
+
+
+def show_analysis_statuses(ml_status, explanation_status, fact_check_status):
+    with st.container(border=True):
+        st.markdown("**Component status**")
+        columns = st.columns(3)
+        for column, label, status in zip(
+            columns,
+            ("ML predictions", "AI explanation", "Live Fact-Check"),
+            (ml_status, explanation_status, fact_check_status),
+        ):
+            message = f"{label}: {status}"
+            if status == "Complete":
+                column.success(message)
+            elif status == "Unavailable":
+                column.warning(message)
+            elif status == "Not run":
+                column.info(message)
+            elif status == "Not requested":
+                column.info(message)
+            else:
+                column.error(message)
 
 
 def show_results(results, task, key):
@@ -528,6 +586,12 @@ def show_single_task_analyzer(task, title, description, tone):
         placeholder="Paste a headline to analyze…",
         help="The model analyzes headline text only; it does not inspect the full article.",
     )
+    include_ai_explanation = st.checkbox(
+        "Add optional AI-powered explanation",
+        key=f"{task}_ai_explanation",
+        help="Uses Gemini to explain the classifier output; it does not verify facts "
+        "and may use API quota.",
+    )
     analyze_col, clear_col = st.columns([1, 1], vertical_alignment="center")
     analyze = analyze_col.button(
         "Run analysis",
@@ -562,6 +626,8 @@ def show_single_task_analyzer(task, title, description, tone):
                 st.caption(
                     "Confidence is the model's score, not evidence that the headline is true."
                 )
+                if include_ai_explanation:
+                    show_ai_explanation(headline, {title: result})
             except (ModelNotFoundError, OSError, ValueError, TypeError, sqlite3.Error) as exc:
                 st.error(f"Analysis could not be completed: {exc}")
 
@@ -601,23 +667,60 @@ if "prediction_threshold" not in st.session_state:
     st.session_state["prediction_threshold"] = config.UNCERTAIN_THRESHOLD
 
 
-st.markdown(
-    '<div class="top-nav-brand">'
-    '<span class="top-nav-brand__mark" aria-hidden="true">NL</span>'
-    '<div class="top-nav-brand__text">NewsLens <span>AI</span></div>'
-    "</div>",
-    unsafe_allow_html=True,
-)
-with st.container(border=True):
-    page = st.pills(
-        "NewsLens pages",
-        PAGES,
-        default=st.session_state.get("page_navigation", "Dashboard"),
-        label_visibility="collapsed",
-        key="page_navigation",
-        wrap=True,
-        width="stretch",
+if st.session_state.get("page_navigation") not in PAGES:
+    st.session_state["page_navigation"] = "Dashboard"
+
+
+def select_page(page_name):
+    st.session_state["page_navigation"] = page_name
+
+
+with st.sidebar:
+    st.markdown(
+        '<div class="top-nav-brand">'
+        '<span class="top-nav-brand__mark" aria-hidden="true">NL</span>'
+        '<div class="top-nav-brand__text">NewsLens <span>AI</span></div>'
+        "</div>",
+        unsafe_allow_html=True,
     )
+    compact_navigation = st.toggle(
+        "Icon-only mode",
+        key="compact_navigation",
+        help="Show navigation icons without page labels.",
+    )
+    with st.container(key="sidebar_navigation"):
+        page = st.session_state["page_navigation"]
+        dashboard_label = "" if compact_navigation else "Dashboard"
+        st.button(
+            dashboard_label,
+            key="nav_page_dashboard",
+            help="Dashboard" if compact_navigation else None,
+            icon=PAGE_ICONS["Dashboard"],
+            type="primary" if page == "Dashboard" else "secondary",
+            width="stretch",
+            on_click=select_page,
+            args=("Dashboard",),
+        )
+        for group, group_pages in PAGE_GROUPS.items():
+            with st.expander(
+                group,
+                expanded=page in group_pages,
+                icon=GROUP_ICONS[group],
+                type="compact",
+            ):
+                for page_name in group_pages:
+                    st.button(
+                        "" if compact_navigation else page_name,
+                        key=f"nav_page_{page_name.lower().replace(' ', '_')}",
+                        help=page_name if compact_navigation else None,
+                        icon=PAGE_ICONS[page_name],
+                        type="primary" if page == page_name else "secondary",
+                        width="stretch",
+                        on_click=select_page,
+                        args=(page_name,),
+                    )
+
+page = st.session_state["page_navigation"]
 
 
 if page == "Dashboard":
@@ -694,9 +797,15 @@ if page == "Dashboard":
         if recent.empty:
             st.info("No headlines have been analyzed yet.")
         else:
-            recent["task"] = recent["task"].map(
-                {"fake": "Fake-news risk", "clickbait": "Clickbait"}
-            ).fillna(recent["task"])
+            if not recent.empty and "task" in recent.columns:
+
+                recent["task"] = recent["task"].map(
+        {
+            "fake_news": "Fake News",
+            "clickbait": "Clickbait",
+            "news_classification": "News Classification",
+        }
+    ).fillna(recent["task"])
             st.dataframe(
                 recent,
                 width="stretch",
@@ -718,7 +827,7 @@ if page == "Dashboard":
 elif page == "Headline Analyzer":
     show_page_header(
         "Headline analyzer",
-        "Analyze Everything in One Click",
+        "Classify headline language; request Gemini features only when needed.",
         "pink",
     )
     st.markdown(
@@ -738,6 +847,22 @@ elif page == "Headline Analyzer":
         placeholder="Paste a headline to analyze…",
         help="The models analyze headline text only; they do not inspect the full article.",
     )
+    include_ai_explanation = st.checkbox(
+        "Add optional AI-powered explanation",
+        key="headline_ai_explanation",
+        help="Uses Gemini to explain the classifier outputs; it does not verify facts "
+        "and may use API quota.",
+    )
+    include_live_fact_check = st.checkbox(
+        "Run optional live fact-check",
+        value=False,
+        key="headline_live_fact_check",
+        help="Uses Gemini with Google Search grounding and may use API quota.",
+    )
+    st.caption(
+        "Both Gemini features are optional and off by default. Classifier results "
+        "do not depend on Gemini availability; each Gemini feature uses API quota."
+    )
     analyze_col, clear_col = st.columns([1, 1], vertical_alignment="center")
     analyze = analyze_col.button(
         "Analyze headline",
@@ -756,6 +881,11 @@ elif page == "Headline Analyzer":
         if not headline.strip():
             st.error("Enter a headline before running analysis.")
         else:
+            ml_status = "Not run"
+            ai_status = "Not run" if include_ai_explanation else "Not requested"
+            fact_check_status = (
+                "Not run" if include_live_fact_check else "Not requested"
+            )
             try:
                 with st.spinner("Running the trained models…"):
                     threshold = st.session_state["prediction_threshold"]
@@ -763,26 +893,82 @@ elif page == "Headline Analyzer":
                         "fake": run_prediction("fake", [headline], threshold).iloc[0].to_dict(),
                         "clickbait": run_prediction("clickbait", [headline], threshold).iloc[0].to_dict(),
                     }
+                ml_status = "Complete"
                 left, right = st.columns(2)
                 show_prediction_card(
     left,
     "fake",
-    "Fake-news risk",
+    "Fake-news language risk (classifier)",
     results["fake"],
     headline,
 )
                 show_prediction_card(
     right,
     "clickbait",
-    "Clickbait style",
+    "Clickbait style (classifier)",
     results["clickbait"],
     headline,
 )
                 st.caption(
-                    "Probabilities show the model's positive-class score and its complement. Confidence is not calibrated evidence of truth."
+                    "Classifier labels and probabilities describe headline language; "
+                    "they are not evidence that a claim is true or false."
                 )
+                if include_ai_explanation:
+                    ai_status = show_ai_explanation(
+                        headline,
+                        {
+                            "Fake-news language risk": results["fake"],
+                            "Clickbait style": results["clickbait"],
+                        },
+                    )
 
-                st.subheader("Comprehensive analysis report")
+                st.divider()
+                if include_live_fact_check:
+                    st.subheader("Optional live fact-check")
+                    try:
+                        with st.spinner("Checking current web sources with Gemini…"):
+                            fact_report = fact_check_claim(
+                                headline,
+                                api_key=get_gemini_api_key(),
+                            )
+                        fact_check_status = "Complete"
+                        verdict_label = fact_report.verdict.replace("_", " ").title()
+                        if fact_report.verdict == "SUPPORTED":
+                            st.success(f"Gemini assessment: {verdict_label}")
+                        elif fact_report.verdict == "CONTRADICTED":
+                            st.warning(f"Gemini assessment: {verdict_label}")
+                        else:
+                            st.info(f"Gemini assessment: {verdict_label}")
+                        st.text(fact_report.summary)
+                        st.caption(
+                            "AI-assisted, search-grounded assessment—not a definitive "
+                            "determination. Verify the cited sources."
+                        )
+                        st.caption(f"Checked at {fact_report.checked_at} (UTC).")
+                        if fact_report.sources:
+                            st.markdown("**Sources**")
+                            for source_index, source in enumerate(fact_report.sources):
+                                st.link_button(
+                                    source.title,
+                                    source.url,
+                                    key=f"fact_check_source_{source_index}",
+                                    width="stretch",
+                                )
+                        st.download_button(
+                            "Download fact-check report",
+                            fact_report.to_markdown(),
+                            file_name="headline_fact_check.md",
+                            mime="text/markdown",
+                            key="fact_check_report_md",
+                        )
+                    except (FactCheckError, ValueError) as exc:
+                        fact_check_status = "Unavailable"
+                        st.warning(
+                            "Live fact-check unavailable; no factual verdict is "
+                            f"available: {exc}"
+                        )
+
+                st.subheader("Classifier results")
                 report = pd.DataFrame(
                     [
                         {
@@ -805,27 +991,28 @@ elif page == "Headline Analyzer":
                     report,
                     width="stretch",
                     hide_index=True,
-                    alt="Combined news classification and clickbait detection report",
+                    alt="Combined language-classifier results for this headline",
                 )
                 csv_col, pdf_col = st.columns(2)
                 csv_col.download_button(
-                    "Download report CSV",
+                    "Download classifier results CSV",
                     report.to_csv(index=False).encode("utf-8-sig"),
-                    file_name="headline_comprehensive_analysis.csv",
+                    file_name="headline_classifier_results.csv",
                     mime="text/csv",
                     key="combined_report_csv",
                     width="stretch",
                 )
                 pdf_col.download_button(
-                    "Download report PDF",
-                    build_prediction_pdf(report, "combined", "Comprehensive Headline Analysis Report").getvalue(),
-                    file_name="headline_comprehensive_analysis.pdf",
+                    "Download classifier report PDF",
+                    build_prediction_pdf(report, "combined", "Classifier Results").getvalue(),
+                    file_name="headline_classifier_results.pdf",
                     mime="application/pdf",
                     key="combined_report_pdf",
                     width="stretch",
                 )
             except (ModelNotFoundError, OSError, ValueError, TypeError, sqlite3.Error) as exc:
                 st.error(f"Analysis could not be completed: {exc}")
+            show_analysis_statuses(ml_status, ai_status, fact_check_status)
 
 elif page == "News Classification":
     show_single_task_analyzer(
@@ -2034,4 +2221,6 @@ elif page == "About Project":
         "- Archived drift charts describe historical evaluation data, not current production prevalence."
     )
 
-st.caption("NewsLens AI · Research demonstration · Not a fact-checking service")
+st.caption(
+    "NewsLens AI · Research demonstration · Verify cited sources; assessments are not definitive"
+)

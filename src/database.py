@@ -276,6 +276,7 @@ def _history_where(search, fake_status, clickbait_status, date_from, date_to):
 
 
 
+
 def get_history(
     search=None,
     fake_status=None,
@@ -287,61 +288,66 @@ def get_history(
     task=None,
     db_path=config.DB_PATH,
 ):
-    """Return prediction history in dashboard-compatible long format."""
+    """Return prediction history in wide format (one row per saved prediction)."""
+
+    # Validate pagination
+    if limit is not None:
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 0:
+            raise ValueError("limit must be a non-negative integer or None")
+
+    if isinstance(offset, bool) or not isinstance(offset, int) or offset < 0:
+        raise ValueError("offset must be a non-negative integer")
+
+    if task not in (None, "fake", "clickbait"):
+        raise ValueError("task must be 'fake', 'clickbait', or None")
 
     where, params = _history_where(
         search, fake_status, clickbait_status, date_from, date_to
     )
 
+    # Optional task filter: only include rows containing that task's result.
+    if task == "fake":
+        where += " AND fake_prediction IS NOT NULL"
+    elif task == "clickbait":
+        where += " AND clickbait_prediction IS NOT NULL"
+
+    columns = [
+        "id",
+        "headline",
+        "fake_prediction",
+        "fake_probability",
+        "clickbait_prediction",
+        "clickbait_probability",
+        "prediction_date",
+        "source",
+    ]
+
     sql = (
         "SELECT id, headline, fake_prediction, fake_probability, "
         "clickbait_prediction, clickbait_probability, prediction_date, source "
-        "FROM predictions" + where +
-        " ORDER BY prediction_date DESC, id DESC"
+        "FROM predictions"
+        + where
+        + " ORDER BY prediction_date DESC, id DESC"
     )
 
-    raw = _read(db_path, sql, params)
-
-    records = []
-
-    for row in raw.to_dict("records"):
-        for model, prediction_col, probability_col in (
-            ("fake", "fake_prediction", "fake_probability"),
-            ("clickbait", "clickbait_prediction", "clickbait_probability"),
-        ):
-            status = row[prediction_col]
-
-            if status is None or pd.isna(status):
-                continue
-
-            if task in ("fake", "clickbait") and task != model:
-                continue
-
-            records.append({
-                "id": row["id"],
-                "headline": row["headline"],
-                "task": model,
-                "status": status,
-                "probability": row[probability_col],
-                "date": row["prediction_date"],
-                "source": row["source"],
-            })
-
-    history = pd.DataFrame(
-        records,
-        columns=[
-            "id", "headline", "task", "status",
-            "probability", "date", "source"
-        ],
-    )
-
-    if offset:
-        history = history.iloc[offset:]
+    pagination_params = list(params)
 
     if limit is not None:
-        history = history.iloc[:limit]
+        sql += " LIMIT ?"
+        pagination_params.append(limit)
 
-    return history.reset_index(drop=True)
+        if offset:
+            sql += " OFFSET ?"
+            pagination_params.append(offset)
+    elif offset:
+        sql += " LIMIT -1 OFFSET ?"
+        pagination_params.append(offset)
+
+    history = _read(db_path, sql, pagination_params)
+
+    # Ensure consistent columns even when the database is empty.
+    return history.reindex(columns=columns).reset_index(drop=True)
+
 
 
 
