@@ -1,0 +1,49 @@
+{
+  "rows_in": 53029,
+  "class_distribution_before": {
+    "Non-Clickbait": 32739,
+    "Clickbait": 20290
+  },
+  "removed": {
+    "empty_headline": 0,
+    "boilerplate": 69,
+    "too_long": 10,
+    "invalid_label": 0,
+    "conflicting_labels": 105,
+    "duplicate": 76
+  },
+  "rows_out": 52769,
+  "class_distribution_after": {
+    "Non-Clickbait": 32554,
+    "Clickbait": 20215
+  },
+  "dataset_version": "edb9d13222",
+  "output_file": "D:\\fake_news_clickbait_drift_classifier\\data\\processed\\clickbait_clean.csv",
+  "quality_after_cleaning": {
+    "rows": 52769,
+    "columns": [
+      "headline",
+      "clickbait",
+      "source",
+      "date"
+    ],
+    "missing_per_column": {
+      "headline": 0,
+      "clickbait": 0,
+      "source": 0,
+      "date": 52769
+    },
+    "duplicate_headlines": 0,
+    "class_distribution": {
+      "Non-Clickbait": 32554,
+      "Clickbait": 20215
+    },
+    "imbalance_ratio": 1.61,
+    "headline_length": {
+      "min": 4,
+      "mean": 59.8,
+      "median": 58.0,
+      "max": 284
+    }
+  }
+}

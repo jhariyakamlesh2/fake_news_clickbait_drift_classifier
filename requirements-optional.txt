@@ -1,0 +1,3 @@
+# Optional: install only if needed
+river>=0.22     # ADWIN concept drift detector
+shap>=0.46      # SHAP explanations

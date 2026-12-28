@@ -1,0 +1,253 @@
+{
+  "task": "clickbait",
+  "task_title": "Clickbait",
+  "model_name": "naive_bayes",
+  "model_type": "Multinomial Naive Bayes",
+  "model_version": "clickbait-20261221-055225",
+  "training_date": "2026-12-21T05:52:25+00:00",
+  "dataset": {
+    "train_file": "clickbait_train.csv",
+    "test_file": "clickbait_test.csv",
+    "dataset_version": "edb9d13222",
+    "train_rows": 42215,
+    "test_rows": 10554,
+    "train_rows_full": 42215,
+    "train_subsampled": false,
+    "train_class_distribution": {
+      "Non-Clickbait": 26043,
+      "Clickbait": 16172
+    }
+  },
+  "label_mapping": {
+    "positive_label": "Clickbait",
+    "negative_label": "Non-Clickbait",
+    "encoding": {
+      "0": "Non-Clickbait",
+      "1": "Clickbait"
+    }
+  },
+  "feature_set": "tfidf_numeric_no_style",
+  "feature_config": {
+    "feature_version": "1.0",
+    "numeric_features": [
+      "word_count",
+      "char_length",
+      "sensational_word_count",
+      "clickbait_keyword_count",
+      "sentiment_score",
+      "avg_word_length",
+      "digit_count",
+      "first_person_word_count"
+    ],
+    "tfidf_params": {
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 2,
+      "max_features": 50000,
+      "sublinear_tf": true
+    },
+    "n_sensational_words": 50,
+    "n_clickbait_phrases": 44,
+    "lexicon_hash": "41ddcb0ba8",
+    "sentiment_available": true
+  },
+  "selection": {
+    "metric": "f1_macro",
+    "based_on": "cross-validation on train split",
+    "cv_folds": 5
+  },
+  "cv_metrics": {
+    "accuracy": {
+      "mean": 0.8930948714911761,
+      "std": 0.0016215649499111764,
+      "folds": [
+        0.8909155513443089,
+        0.8917446405306171,
+        0.8951794385881796,
+        0.8930474949662442,
+        0.8945872320265309
+      ]
+    },
+    "precision": {
+      "mean": 0.9000999727873277,
+      "std": 0.004269772918171923,
+      "folds": [
+        0.8921668362156663,
+        0.8991741225051617,
+        0.9023638232271326,
+        0.9029025570145128,
+        0.9038925249741646
+      ]
+    },
+    "recall": {
+      "mean": 0.8109697677019382,
+      "std": 0.002770253943890836,
+      "folds": [
+        0.813543599257885,
+        0.8079777365491652,
+        0.8144712430426716,
+        0.8077279752704791,
+        0.8111282843894899
+      ]
+    },
+    "f1": {
+      "mean": 0.8532040491887557,
+      "std": 0.002060667787358107,
+      "folds": [
+        0.8510431829209122,
+        0.8511400651465798,
+        0.856167723061921,
+        0.8526676456191875,
+        0.8550016291951776
+      ]
+    },
+    "f1_macro": {
+      "mean": 0.8845707283511626,
+      "std": 0.001687379601780827,
+      "folds": [
+        0.8824962714567188,
+        0.8830425804980991,
+        0.8868558730841143,
+        0.8843611538498466,
+        0.8860977628670343
+      ]
+    },
+    "roc_auc": {
+      "mean": 0.945248551509116,
+      "std": 0.0015371860969405605,
+      "folds": [
+        0.9428742508713985,
+        0.9441779504171517,
+        0.9472081822135302,
+        0.9457813683383309,
+        0.9462010057051687
+      ]
+    }
+  },
+  "test_metrics": {
+    "accuracy": 0.8942581011938602,
+    "precision": 0.8991000818107445,
+    "recall": 0.815483551817957,
+    "f1": 0.8552529182879377,
+    "f1_macro": 0.8859784519787204,
+    "balanced_accuracy": 0.8793283217544707,
+    "roc_auc": 0.9455051484819559,
+    "average_precision": 0.9317454245249633
+  },
+  "confusion_matrix": {
+    "labels": [
+      "Non-Clickbait",
+      "Clickbait"
+    ],
+    "matrix": [
+      [
+        6141,
+        370
+      ],
+      [
+        746,
+        3297
+      ]
+    ]
+  },
+  "uncertain_summary": {
+    "threshold": 0.6,
+    "coverage": 0.9488345650938033,
+    "uncertain_rate": 0.05116543490619674,
+    "accuracy_all": 0.8942581011938602,
+    "accuracy_confident": 0.9114240063910525
+  },
+  "style_check": {
+    "uppercase_probe": {
+      "n_headlines": 1000,
+      "mean_p_original": 0.11611927480555916,
+      "mean_p_uppercase": 0.11611927480555916,
+      "mean_abs_change": 0.0,
+      "share_flipped": 0.0
+    },
+    "flagged": false,
+    "note": "Share of negative-class test headlines whose predicted class flips when written in CAPITALS. Should be ~0 for a model that reads language."
+  },
+  "uncertain_threshold": 0.6,
+  "random_seed": 42,
+  "library_versions": {
+    "python": "3.13.17",
+    "scikit-learn": "1.7.2",
+    "pandas": "2.3.3",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3"
+  },
+  "all_models": [
+    {
+      "model": "logistic_regression",
+      "model_label": "Logistic Regression",
+      "cv_f1_macro_mean": 0.8796172393503573,
+      "cv_f1_macro_std": 0.003836676122179247,
+      "cv_roc_auc_mean": 0.9428189328263127,
+      "test_accuracy": 0.8896153117301497,
+      "test_precision": 0.8547830374753451,
+      "test_recall": 0.8575315359881276,
+      "test_f1": 0.856155080874182,
+      "test_f1_macro": 0.8833008473784393,
+      "test_roc_auc": 0.9441760937834117,
+      "uncertain_rate": 0.07201061209020276,
+      "fit_seconds": 32.68,
+      "selected": false
+    },
+    {
+      "model": "naive_bayes",
+      "model_label": "Multinomial Naive Bayes",
+      "cv_f1_macro_mean": 0.8845707283511626,
+      "cv_f1_macro_std": 0.001687379601780827,
+      "cv_roc_auc_mean": 0.945248551509116,
+      "test_accuracy": 0.8942581011938602,
+      "test_precision": 0.8991000818107445,
+      "test_recall": 0.815483551817957,
+      "test_f1": 0.8552529182879377,
+      "test_f1_macro": 0.8859784519787204,
+      "test_roc_auc": 0.9455051484819559,
+      "uncertain_rate": 0.05116543490619674,
+      "fit_seconds": 32.93,
+      "selected": true
+    },
+    {
+      "model": "random_forest",
+      "model_label": "Random Forest",
+      "cv_f1_macro_mean": 0.8668149520959141,
+      "cv_f1_macro_std": 0.0029005228382834717,
+      "cv_roc_auc_mean": 0.9350402227519676,
+      "test_accuracy": 0.8711389046806898,
+      "test_precision": 0.822864019253911,
+      "test_recall": 0.8456591639871383,
+      "test_f1": 0.8341058794828007,
+      "test_f1_macro": 0.8643805927235847,
+      "test_roc_auc": 0.9334253989699807,
+      "uncertain_rate": 0.12857684290316462,
+      "fit_seconds": 884.85,
+      "selected": false
+    },
+    {
+      "model": "svm",
+      "model_label": "Support Vector Machine (linear, calibrated)",
+      "cv_f1_macro_mean": 0.8816058227122754,
+      "cv_f1_macro_std": 0.0035493631174231366,
+      "cv_roc_auc_mean": 0.9425139887428771,
+      "test_accuracy": 0.893121091529278,
+      "test_precision": 0.8814446479979063,
+      "test_recall": 0.833044768736087,
+      "test_f1": 0.8565615462868769,
+      "test_f1_macro": 0.8856954514883493,
+      "test_roc_auc": 0.9436275063798311,
+      "uncertain_rate": 0.05959825658518092,
+      "fit_seconds": 36.79,
+      "selected": false
+    }
+  ],
+  "limitations": [
+    "Labels come from two public datasets with different collection methods.",
+    "Non-clickbait headlines come from news sites, clickbait from viral sites, so publisher style is partly mixed into the label.",
+    "Headline-only language model: it estimates clickbait style, not truth."
+  ]
+}

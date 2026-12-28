@@ -1,0 +1,44 @@
+{
+  "reference_range": [
+    "2016-01-01",
+    "2017-06-30"
+  ],
+  "current_range": [
+    "2017-10-17",
+    "2018-02-19"
+  ],
+  "cutoff_date": "2017-10-17",
+  "n_reference": 21796,
+  "n_current": 7817,
+  "current_headlines_seen_in_training": 0.0,
+  "baseline_cv_f1": 0.9531185257904219,
+  "baseline_cv_balanced_accuracy": 0.9519763999185035,
+  "baseline_prevalence": 0.5493089944007509,
+  "data_drift_status": "Drift detected",
+  "data_drift_score": 0.5,
+  "text_drift_auc": 0.90686344,
+  "prediction_drift": {
+    "status": "Drift detected",
+    "psi": 1.0941995933595385,
+    "shares_reference": {
+      "Fake": 0.5804,
+      "Real": 0.3836,
+      "Uncertain": 0.0361
+    },
+    "shares_current": {
+      "Fake": 0.1203,
+      "Real": 0.8485,
+      "Uncertain": 0.0312
+    }
+  },
+  "concept_status": "Performance degradation",
+  "concept_degraded_periods": [
+    "2017-11",
+    "2017-12"
+  ],
+  "concept_status_by_metric": {
+    "f1": "Performance degradation",
+    "balanced_accuracy": "No degradation"
+  },
+  "concept_prevalence_warning": "The share of the positive class changed from 55% (baseline) to 12%. Precision and F1 depend on how common the positive class is, so they can fall even when the model separates the classes equally well. Check balanced accuracy and the recall of each class as well."
+}

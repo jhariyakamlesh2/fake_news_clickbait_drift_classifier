@@ -1,0 +1,27 @@
+# ---- Core data / ML ----
+pandas>=2.2,<2.4
+numpy>=2.1,<2.4
+scipy>=1.14,<1.17
+scikit-learn>=1.5,<1.8
+joblib>=1.4,<2
+
+# ---- NLP ----
+nltk>=3.9,<4
+
+# ---- Visualization ----
+matplotlib>=3.9,<3.11
+seaborn>=0.13,<0.14
+plotly>=5.24,<7
+kaleido>=0.2.1,<1
+
+# ---- App ----
+streamlit>=1.40,<2
+
+# ---- Drift ----
+evidently>=0.7.0,<0.8
+
+# ---- Reports ----
+reportlab>=4.2,<5
+
+# ---- Testing ----
+pytest>=8.3,<9

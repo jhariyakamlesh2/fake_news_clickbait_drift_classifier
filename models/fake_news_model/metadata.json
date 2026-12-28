@@ -1,0 +1,255 @@
+{
+  "task": "fake",
+  "task_title": "Fake News Risk",
+  "model_name": "svm",
+  "model_type": "Support Vector Machine (linear, calibrated)",
+  "model_version": "fake-20261221-050057",
+  "training_date": "2026-12-21T05:00:57+00:00",
+  "dataset": {
+    "train_file": "fake_news_train.csv",
+    "test_file": "fake_news_test.csv",
+    "dataset_version": "2e5d768fcb",
+    "train_rows": 30976,
+    "test_rows": 7744,
+    "train_rows_full": 30976,
+    "train_subsampled": false,
+    "train_class_distribution": {
+      "Real": 16655,
+      "Fake": 14321
+    }
+  },
+  "label_mapping": {
+    "positive_label": "Fake",
+    "negative_label": "Real",
+    "encoding": {
+      "0": "Real",
+      "1": "Fake"
+    }
+  },
+  "feature_set": "tfidf_numeric_no_style",
+  "feature_config": {
+    "feature_version": "1.0",
+    "numeric_features": [
+      "word_count",
+      "char_length",
+      "sensational_word_count",
+      "clickbait_keyword_count",
+      "sentiment_score",
+      "avg_word_length",
+      "digit_count",
+      "first_person_word_count"
+    ],
+    "tfidf_params": {
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 2,
+      "max_features": 50000,
+      "sublinear_tf": true
+    },
+    "n_sensational_words": 50,
+    "n_clickbait_phrases": 44,
+    "lexicon_hash": "41ddcb0ba8",
+    "sentiment_available": true
+  },
+  "selection": {
+    "metric": "f1_macro",
+    "based_on": "cross-validation on train split",
+    "cv_folds": 5
+  },
+  "cv_metrics": {
+    "accuracy": {
+      "mean": 0.962454680595307,
+      "std": 0.002817047227084901,
+      "folds": [
+        0.9662685603615235,
+        0.9591606133979015,
+        0.9596448748991122,
+        0.9649717514124294,
+        0.962227602905569
+      ]
+    },
+    "precision": {
+      "mean": 0.968795670620171,
+      "std": 0.003174126804915192,
+      "folds": [
+        0.9692579505300354,
+        0.9644254713625044,
+        0.9674535050071531,
+        0.9742027946972411,
+        0.9686386315039202
+      ]
+    },
+    "recall": {
+      "mean": 0.9493744820458823,
+      "std": 0.004394340240953074,
+      "folds": [
+        0.9574171029668412,
+        0.9465782122905028,
+        0.9444832402234636,
+        0.9493715083798883,
+        0.9490223463687151
+      ]
+    },
+    "f1": {
+      "mean": 0.9589814139691406,
+      "std": 0.0031095002472977377,
+      "folds": [
+        0.9633011413520632,
+        0.9554185022026431,
+        0.9558303886925795,
+        0.9616268788682582,
+        0.9587301587301588
+      ]
+    },
+    "f1_macro": {
+      "mean": 0.9621833944688293,
+      "std": 0.0028417061892615954,
+      "folds": [
+        0.9660465688841845,
+        0.9588708296567944,
+        0.9593416430832883,
+        0.9647035656405136,
+        0.9619543650793652
+      ]
+    },
+    "roc_auc": {
+      "mean": 0.9923822762906452,
+      "std": 0.0006559594000492456,
+      "folds": [
+        0.9933387926522388,
+        0.9921773453708098,
+        0.9913127736901866,
+        0.9925490441074115,
+        0.9925334256325796
+      ]
+    }
+  },
+  "test_metrics": {
+    "accuracy": 0.9637138429752066,
+    "precision": 0.9660921164170669,
+    "recall": 0.9550279329608938,
+    "f1": 0.960528164067987,
+    "f1_macro": 0.9634759353020064,
+    "balanced_accuracy": 0.9631047445784297,
+    "roc_auc": 0.99261359672425,
+    "average_precision": 0.9929497429420683
+  },
+  "confusion_matrix": {
+    "labels": [
+      "Real",
+      "Fake"
+    ],
+    "matrix": [
+      [
+        4044,
+        120
+      ],
+      [
+        161,
+        3419
+      ]
+    ]
+  },
+  "uncertain_summary": {
+    "threshold": 0.6,
+    "coverage": 0.9829545454545454,
+    "uncertain_rate": 0.017045454545454586,
+    "accuracy_all": 0.9637138429752066,
+    "accuracy_confident": 0.9697845507094062
+  },
+  "style_check": {
+    "uppercase_probe": {
+      "n_headlines": 1000,
+      "mean_p_original": 0.05663359834624888,
+      "mean_p_uppercase": 0.05663359834624888,
+      "mean_abs_change": 0.0,
+      "share_flipped": 0.0
+    },
+    "flagged": false,
+    "note": "Share of negative-class test headlines whose predicted class flips when written in CAPITALS. Should be ~0 for a model that reads language."
+  },
+  "uncertain_threshold": 0.6,
+  "random_seed": 42,
+  "library_versions": {
+    "python": "3.13.17",
+    "scikit-learn": "1.7.2",
+    "pandas": "2.3.3",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3"
+  },
+  "all_models": [
+    {
+      "model": "logistic_regression",
+      "model_label": "Logistic Regression",
+      "cv_f1_macro_mean": 0.9549508526300935,
+      "cv_f1_macro_std": 0.001610071887598666,
+      "cv_roc_auc_mean": 0.9891378106284273,
+      "test_accuracy": 0.9616477272727273,
+      "test_precision": 0.9715598965814422,
+      "test_recall": 0.9446927374301676,
+      "test_f1": 0.9579379691261861,
+      "test_f1_macro": 0.9613470550508111,
+      "test_roc_auc": 0.9892596289558279,
+      "uncertain_rate": 0.03292871900826444,
+      "fit_seconds": 9.23,
+      "selected": false
+    },
+    {
+      "model": "naive_bayes",
+      "model_label": "Multinomial Naive Bayes",
+      "cv_f1_macro_mean": 0.942563058178741,
+      "cv_f1_macro_std": 0.0023602364831102132,
+      "cv_roc_auc_mean": 0.987109187903058,
+      "test_accuracy": 0.9455061983471075,
+      "test_precision": 0.9395879732739421,
+      "test_recall": 0.9427374301675978,
+      "test_f1": 0.9411600669269381,
+      "test_f1_macro": 0.9452072580906936,
+      "test_roc_auc": 0.9872881549219433,
+      "uncertain_rate": 0.04532541322314054,
+      "fit_seconds": 11.21,
+      "selected": false
+    },
+    {
+      "model": "random_forest",
+      "model_label": "Random Forest",
+      "cv_f1_macro_mean": 0.9457754359060452,
+      "cv_f1_macro_std": 0.0017972835970567912,
+      "cv_roc_auc_mean": 0.9860002280853083,
+      "test_accuracy": 0.9496384297520661,
+      "test_precision": 0.9572821100917431,
+      "test_recall": 0.9326815642458101,
+      "test_f1": 0.9448217317487266,
+      "test_f1_macro": 0.9492517209812517,
+      "test_roc_auc": 0.9864589538421908,
+      "uncertain_rate": 0.06663223140495866,
+      "fit_seconds": 50.23,
+      "selected": false
+    },
+    {
+      "model": "svm",
+      "model_label": "Support Vector Machine (linear, calibrated)",
+      "cv_f1_macro_mean": 0.9621833944688293,
+      "cv_f1_macro_std": 0.0028417061892615954,
+      "cv_roc_auc_mean": 0.9923822762906452,
+      "test_accuracy": 0.9637138429752066,
+      "test_precision": 0.9660921164170669,
+      "test_recall": 0.9550279329608938,
+      "test_f1": 0.960528164067987,
+      "test_f1_macro": 0.9634759353020064,
+      "test_roc_auc": 0.99261359672425,
+      "uncertain_rate": 0.017045454545454586,
+      "fit_seconds": 9.55,
+      "selected": true
+    }
+  ],
+  "limitations": [
+    "Headline-only model: it cannot verify whether a story is factually true.",
+    "ISOT real news is mostly Reuters and fake news comes from other sites, so the model can learn publisher style (capitals, 'VIDEO' tags) instead of misinformation.",
+    "Scores on the ISOT test split are optimistic for headlines from other sources.",
+    "Words like 'video' and 'watch' are strong Fake signals in ISOT but are formatting tags of particular sites, not signs of misinformation.",
+    "Probabilities are very confident on ISOT-like text; they are NOT calibrated for headlines from other publishers."
+  ]
+}

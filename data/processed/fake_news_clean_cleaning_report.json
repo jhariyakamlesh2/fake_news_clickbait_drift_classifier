@@ -1,0 +1,53 @@
+{
+  "rows_in": 44898,
+  "class_distribution_before": {
+    "Fake": 23481,
+    "Real": 21417
+  },
+  "removed": {
+    "empty_headline": 0,
+    "boilerplate": 0,
+    "too_long": 0,
+    "invalid_label": 0,
+    "conflicting_labels": 0,
+    "duplicate": 6178
+  },
+  "invalid_dates": 6,
+  "rows_out": 38720,
+  "class_distribution_after": {
+    "Real": 20819,
+    "Fake": 17901
+  },
+  "dataset_version": "2e5d768fcb",
+  "output_file": "D:\\fake_news_clickbait_drift_classifier\\data\\processed\\fake_news_clean.csv",
+  "quality_after_cleaning": {
+    "rows": 38720,
+    "columns": [
+      "headline",
+      "label",
+      "source",
+      "date"
+    ],
+    "missing_per_column": {
+      "headline": 0,
+      "label": 0,
+      "source": 0,
+      "date": 6
+    },
+    "duplicate_headlines": 0,
+    "class_distribution": {
+      "Real": 20819,
+      "Fake": 17901
+    },
+    "imbalance_ratio": 1.16,
+    "headline_length": {
+      "min": 8,
+      "mean": 76.7,
+      "median": 71.0,
+      "max": 279
+    },
+    "date_min": "2015-03-31",
+    "date_max": "2018-02-19",
+    "missing_dates": 6
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "clickbait_stratified": {
+    "train_rows": 42215,
+    "test_rows": 10554,
+    "train_share": {
+      "Clickbait": 0.3831,
+      "Non-Clickbait": 0.6169
+    },
+    "test_share": {
+      "Clickbait": 0.3831,
+      "Non-Clickbait": 0.6169
+    },
+    "overlap_train_test": 0,
+    "warnings": []
+  },
+  "fake_stratified": {
+    "train_rows": 30976,
+    "test_rows": 7744,
+    "train_share": {
+      "Fake": 0.4623,
+      "Real": 0.5377
+    },
+    "test_share": {
+      "Fake": 0.4623,
+      "Real": 0.5377
+    },
+    "overlap_train_test": 0,
+    "warnings": []
+  },
+  "fake_chronological": {
+    "train_rows": 30897,
+    "test_rows": 7817,
+    "train_share": {
+      "Fake": 0.5493,
+      "Real": 0.4507
+    },
+    "test_share": {
+      "Fake": 0.1181,
+      "Real": 0.8819
+    },
+    "overlap_train_test": 0,
+    "warnings": [
+      "Class 'Fake' share differs a lot: train 55% vs test 12%.",
+      "Class 'Real' share differs a lot: train 45% vs test 88%."
+    ],
+    "cutoff_date": "2017-10-17",
+    "train_date_range": [
+      "2015-03-31",
+      "2017-10-16"
+    ],
+    "test_date_range": [
+      "2017-10-17",
+      "2018-02-19"
+    ],
+    "rows_dropped_missing_date": 6
+  }
+}

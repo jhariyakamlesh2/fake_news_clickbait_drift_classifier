@@ -1,0 +1,13 @@
+feature,coefficient
+uppercase_ratio,10.827
+clickbait_keyword_count,2.842
+special_character_count,-1.897
+sensational_word_count,1.756
+first_person_word_count,1.563
+char_length,1.425
+avg_word_length,0.893
+word_count,0.776
+exclamation_count,-0.722
+digit_count,-0.716
+sentiment_score,0.586
+question_count,0.224
