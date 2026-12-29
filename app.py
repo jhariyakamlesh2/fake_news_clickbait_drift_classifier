@@ -1640,7 +1640,7 @@ elif page == "Prediction History":
     filter_col, limit_col = st.columns([1, 2], vertical_alignment="bottom")
     task_filter = filter_col.selectbox("Filter task", ["All", "fake", "clickbait"])
     limit = limit_col.slider("Maximum records", 50, 2000, 500, 50)
-    history = get_history(limit=limit, task=task_filter)
+    history = get_history(limit=limit, task=None if task_filter == "All" else task_filter)
     count_col, task_col = st.columns(2)
     count_col.metric("Records displayed", f"{len(history):,}", border=True)
     task_col.metric("Filter", task_filter, border=True)
